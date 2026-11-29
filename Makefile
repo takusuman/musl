@@ -45,6 +45,9 @@ LDFLAGS =
 LDFLAGS_AUTO =
 LIBCC = -lgcc
 CPPFLAGS =
+ifeq (mimalloc,$(MALLOC_DIR))
+CPPFLAGS += -DMI_LIBC_BUILD
+endif
 CFLAGS =
 CFLAGS_AUTO = -Os -pipe
 CFLAGS_C99FSE = -std=c99 -ffreestanding -nostdinc 
