@@ -23,6 +23,9 @@ static void libc_exit_fini(void)
 	for (; a>(uintptr_t)&__fini_array_start; a-=sizeof(void(*)()))
 		(*(void (**)())(a-sizeof(void(*)())))();
 	_fini();
+#ifdef MI_LIBC_BUILD
+	__malloc_tls_teardown(__pthread_self());
+#endif
 }
 
 weak_alias(libc_exit_fini, __libc_exit_fini);
