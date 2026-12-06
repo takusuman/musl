@@ -6,15 +6,10 @@
 #include <errno.h>
 #include <limits.h>
 #include <sys/mman.h>
-#ifndef MI_LIBC_BUILD
 #include "libc.h"
 #include "syscall.h"
 #include "atomic.h"
 #include "futex.h"
-#else
-/* restricted version for MI_LIBC_BUILD; need struct pthread + __pthread_self */
-#include <stdint.h>
-#endif
 
 #include "pthread_arch.h"
 
@@ -63,9 +58,6 @@ struct pthread {
 	volatile int killlock[1];
 	char *dlerror_buf;
 	void *stdio_locks;
-#ifdef MI_LIBC_BUILD
-	void *malloc_tls;
-#endif
 
 	/* Part 3 -- the positions of these fields relative to
 	 * the end of the structure is external and internal ABI. */
@@ -130,7 +122,6 @@ enum {
 #define __pthread_self() ((pthread_t)__get_tp())
 #endif
 
-#ifndef MI_LIBC_BUILD
 #ifndef tls_mod_off_t
 #define tls_mod_off_t size_t
 #endif
@@ -196,20 +187,6 @@ hidden void __tl_lock(void);
 hidden void __tl_unlock(void);
 hidden void __tl_sync(pthread_t);
 
-/*
- * Olá! taks here again.
- * As I said in another files, I'm not quite
- * sure why these were to be defined here
- * originally.
- * Perhaps as dummies to the aliases at the
- * end of pthread_create.c?
- *
- * extern hidden void * const __malloc_tls_default;
- *
- * hidden void __malloc_init(pthread_t);
- * hidden void __malloc_tls_teardown(pthread_t);
- */
-
 extern hidden volatile int __thread_list_lock;
 
 extern hidden volatile int __abort_lock[1];
@@ -224,6 +201,5 @@ extern hidden unsigned __default_guardsize;
 #define DEFAULT_GUARD_MAX (1<<20)
 
 #define __ATTRP_C11_THREAD ((void*)(uintptr_t)-1)
-#endif
 
 #endif
