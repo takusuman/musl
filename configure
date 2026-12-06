@@ -226,6 +226,15 @@ test -d "$srcdir/src/malloc/$malloc_dir" \
 || fail "$0: error: chosen malloc implementation '$malloc_dir' does not exist"
 
 #
+# In case of it being mimalloc, it has to be configured first
+# with cmake -S <mimalloc source> -B $srcdir/src/malloc/mimalloc
+# and then compiled with gmake externally.
+#
+(test "$malloc_dir" \= 'mimalloc' \
+	&& test -s "$srcdir/src/malloc/$malloc_dir/mimalloc.o") \
+	|| fail "$0: error: mimalloc.o does not exist; compile mimalloc first"
+
+#
 # Check whether we are cross-compiling, and set a default
 # CROSS_COMPILE prefix if none was provided.
 #
