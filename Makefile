@@ -89,14 +89,23 @@ CPPFLAGS += -DMI_LIBC_BUILD
 # Remove files that will cause trouble when linking since
 # it contains duplicate symbols to those in mimalloc.o.
 BASE_OBJS = ""
-TO_BE_REMOVED = $(addprefix $(srcdir)/src/string, strdup.c, strndup.c) \
-	$(addprefix $(srcdir)/src/malloc, realloc.c, memalign.c, calloc.c, \
+TO_BE_REMOVED = $(addprefix $(srcdir)/src/string/, strdup.c, strndup.c) \
+	$(addprefix $(srcdir)/src/malloc/, realloc.c, memalign.c, calloc.c, \
 		lite_malloc.c, free.c, posix_memalign.c, reallocarray.c) \
-	$(addprefix $(srcdir)/src/legacy, valloc.c)
+	$(addprefix $(srcdir)/src/legacy/, valloc.c)
 BASE_SRCS := $(filter-out $(TO_BE_REMOVED), $(BASE_SRCS))
 # Rebuild the $(BASE_OBJS) list again.
 BASE_OBJS = $(patsubst $(srcdir)/%,%.o,$(basename $(BASE_SRCS)))
 endif
+endif
+
+# According to the Chimera Linux cports,
+# memcpy/memmove x86_64 assembly implementations
+# are slower than the C ones; for that reason,
+# using them will be optional.
+ifneq ($(and $(filter x86_64,$(ARCH)),$(if $(USE_ASM_MEMCPY_ON_x86_64),,true)),)
+ARCH_SRCS := $(filter-out $(addprefix $(srcdir)/src/string/x86_64/, \
+	     memcpy.s memmove.s), $(ARCH_SRCS))
 endif
 
 ifeq ($(ARCH),)
@@ -178,17 +187,6 @@ endif
 # 	$(CC) -I$(srcdir)/mimalloc/include $(CFLAGS_ALL) -std=gnu11 -fPIC -O3 -DNDEBUG -fvisibility=hidden -isystem `$(CC) -print-resource-dir`/include -c -o $(EXTRA_OBJ) $(srcdir)/mimalloc/src/mimalloc.c
 # 	sh $(srcdir)/mimalloc-verify-syms.sh $(EXTRA_OBJ)
 # endif
-
-# According to the Chimera Linux cports,
-# memcpy/memmove x86_64 assembly implementations
-# are slower than the C ones; for that reason,
-# using them will be optional.
-ifneq ($(and $(filter x86_64,$(ARCH)),$(if $(USE_ASM_MEMCPY_ON_x86_64),,true)),)
-obj/src/string/x86_64/memcpy.o: $(srcdir)/src/string/x86_64/memcpy.s
-obj/src/string/x86_64/memmove.o: $(srcdir)/src/string/x86_64/memmove.s
-obj/src/string/x86_64/memcpy.lo: $(srcdir)/src/string/x86_64/memcpy.s
-obj/src/string/x86_64/memmove.lo: $(srcdir)/src/string/x86_64/memmove.s
-endif
 
 obj/%.o: $(srcdir)/%.s
 	$(AS_CMD)
