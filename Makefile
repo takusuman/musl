@@ -179,6 +179,17 @@ endif
 # 	sh $(srcdir)/mimalloc-verify-syms.sh $(EXTRA_OBJ)
 # endif
 
+# According to the Chimera Linux cports,
+# memcpy/memmove x86_64 assembly implementations
+# are slower than the C ones; for that reason,
+# using them will be optional.
+ifneq ($(and $(filter x86_64,$(ARCH)),$(if $(USE_ASM_MEMCPY_ON_x86_64),,true)),)
+obj/src/string/x86_64/memcpy.o: $(srcdir)/src/string/x86_64/memcpy.s
+obj/src/string/x86_64/memmove.o: $(srcdir)/src/string/x86_64/memmove.s
+obj/src/string/x86_64/memcpy.lo: $(srcdir)/src/string/x86_64/memcpy.s
+obj/src/string/x86_64/memmove.lo: $(srcdir)/src/string/x86_64/memmove.s
+endif
+
 obj/%.o: $(srcdir)/%.s
 	$(AS_CMD)
 
