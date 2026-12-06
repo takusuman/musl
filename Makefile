@@ -86,6 +86,16 @@ AOBJS += $(MALLOC_OBJS)
 LOBJS += $(MALLOC_OBJS)
 ifeq (mimalloc,$(MALLOC_DIR))
 CPPFLAGS += -DMI_LIBC_BUILD
+# Remove files that will cause trouble when linking since
+# it contains duplicate symbols to those in mimalloc.o.
+BASE_OBJS = ""
+TO_BE_REMOVED = $(addprefix $(srcdir)/src/string, strdup.c, strndup.c) \
+	$(addprefix $(srcdir)/src/malloc, realloc.c, memalign.c, calloc.c, \
+		lite_malloc.c, free.c, posix_memalign.c, reallocarray.c) \
+	$(addprefix $(srcdir)/src/legacy, valloc.c)
+BASE_SRCS := $(filter-out $(TO_BE_REMOVED), $(BASE_SRCS))
+# Rebuild the $(BASE_OBJS) list again.
+BASE_OBJS = $(patsubst $(srcdir)/%,%.o,$(basename $(BASE_SRCS)))
 endif
 endif
 
@@ -127,6 +137,8 @@ obj/crt/rcrt1.o: $(srcdir)/ldso/dlstart.c
 obj/crt/Scrt1.o obj/crt/rcrt1.o: CFLAGS_ALL += -fPIC
 
 ifneq (mallocng,$(MALLOC_DIR))
+# taks note: In case of using mimalloc, this
+# was already dealt with above. :^)
 obj/src/malloc/calloc.lo: CFLAGS_ALL += -DLIBC_CALLOC_EXTERNAL
 obj/src/malloc/libc_calloc.lo: CFLAGS_ALL += -DLIBC_CALLOC_EXTERNAL
 endif
